@@ -74,6 +74,17 @@ test("valid requests reach the missing-key check without contacting OpenAI", asy
   }
 });
 
+test("accept valid variations of the form media type", async () => {
+  for (const type of [
+    "Application/X-WWW-Form-Urlencoded",
+    "application/x-www-form-urlencoded ; charset=UTF-8",
+  ]) {
+    const res = await post(new URLSearchParams(options), { "content-type": type });
+    assert.equal(res.status, 503, type);
+    assert.equal(await res.text(), "Audio generation is not configured");
+  }
+});
+
 test("only explicit key and model errors get guidance on a rejected handshake", async (t) => {
   // Let ws handle the upgrade request but replace the network transport.
   let response: Readable & { statusCode: number; headers: object };
