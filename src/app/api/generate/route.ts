@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   if (!sameOrigin(request, hosted)) {
     return new Response(null, { status: 403 });
   }
-  const type = request.headers.get("content-type")?.split(";")[0];
+  const type = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
   if (type !== "application/x-www-form-urlencoded") {
     return new Response(null, { status: 415 });
   }
