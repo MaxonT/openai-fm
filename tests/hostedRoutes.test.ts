@@ -71,6 +71,13 @@ test("cross-origin, invalid or untrusted requests cannot reach storage", async t
   assert.equal(fetch.mock.callCount(), 0);
 });
 
+test("hosted generation accepts form media type variations before checking policy", async () => {
+  for (const type of ["Application/X-WWW-Form-Urlencoded", "application/x-www-form-urlencoded ; charset=UTF-8"]) {
+    const res = await generate(request(form, { "content-type": type, "x-vercel-forwarded-for": "" }));
+    assert.equal(res.status, 503, type);
+  }
+});
+
 test("hosted share writes require working ingress and policy without spending audio quota", async t => {
   const storage = t.mock.method(globalThis, "fetch", async (_url: string, _init: RequestInit) =>
     Response.json({ fields: [], rows: [] }));
